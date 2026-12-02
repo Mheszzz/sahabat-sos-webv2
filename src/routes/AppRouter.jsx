@@ -9,6 +9,8 @@ import PetaPemantauanPage from '../pages/PetaPemantauan/PetaPemantauanPage';
 import PengaturanPage from '../pages/Pengaturan/PengaturanPage';
 import ManajemenAdminPage from '../pages/ManajemenAdmin/ManajemenAdminPage';
 import ManajemenUserPage from '../pages/ManajemenUser/ManajemenUserPage';
+import ManajemenPenggunaPage from '../pages/ManajemenPengguna/ManajemenPenggunaPage';
+import PenggunaDashboardPage from '../pages/ManajemenPengguna/PenggunaDashboardPage';
 import DetailKasusPage from '../pages/DetailKasus/DetailKasusPage';
 import MasterDataPage from '../pages/MasterData/MasterDataPage';
 import DownloadPage from '../pages/Download/DownloadPage';
@@ -111,6 +113,14 @@ export const router = createBrowserRouter([
       {
         path: 'manajemen-user',
         element: <ManajemenUserPage />
+      },
+      {
+        path: 'manajemen-pengguna',
+        element: <ManajemenPenggunaPage />
+      },
+      {
+        path: 'manajemen-pengguna/:userId',
+        element: <PenggunaDashboardPage />
       },
       {
         path: 'master-data',

@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import {
   Home, AlertTriangle, Clock, MapPin, Settings,
-  LogOut, UserCog, Users, ChevronRight, ChevronLeft, Database, Smartphone
+  LogOut, UserCog, Users, HeartPulse, ChevronRight, ChevronLeft, Database, Smartphone
 } from 'lucide-react';
 import InitialsAvatar from '../global/InitialsAvatar';
 import { adminService } from '../../api/services/adminService';
@@ -18,6 +18,7 @@ const initialNavItems = [
 const manajemenItems = [
   { id: 'manajemen-admin', label: 'Kelola Admin', icon: UserCog },
   { id: 'manajemen-user', label: 'Kelola Relawan', icon: Users },
+  { id: 'manajemen-pengguna', label: 'Kelola Pengguna', icon: HeartPulse },
   { id: 'master-data', label: 'Master Data Laporan', icon: Database },
 ];
 
@@ -115,6 +116,9 @@ export default function Sidebar({ isOpen, onToggle, isCollapsed = false, onToggl
     if (id === 'manajemen-user') {
       return currentPath.startsWith('/manajemen-user') || currentPath.startsWith('/detail-relawan');
     }
+    if (id === 'manajemen-pengguna') {
+      return currentPath.startsWith('/manajemen-pengguna');
+    }
     if (id === 'master-data') {
       return currentPath.startsWith('/master-data') || currentPath.startsWith('/detail-laporan');
     }
@@ -189,6 +193,9 @@ export default function Sidebar({ isOpen, onToggle, isCollapsed = false, onToggl
     }
     if (item.id === 'manajemen-user') {
       return isSuperAdmin || hasPerm('kelola_relawan') || hasPerm('verifikasi_relawan');
+    }
+    if (item.id === 'manajemen-pengguna') {
+      return true;
     }
     if (item.id === 'master-data') {
       return isSuperAdmin || hasPerm('kelola_admin');

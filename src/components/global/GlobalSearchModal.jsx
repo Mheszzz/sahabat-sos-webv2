@@ -80,6 +80,11 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
     navigate(`/manajemen-user?search=${encodeURIComponent(relawan.nama || '')}`);
   };
 
+  const handleSelectPengguna = (pengguna) => {
+    onClose();
+    navigate(`/manajemen-pengguna/${pengguna.id}`);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
       <div
@@ -242,7 +247,8 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
                     {results.pengguna.map((user) => (
                       <div
                         key={user.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white"
+                        onClick={() => handleSelectPengguna(user)}
+                        className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40 cursor-pointer transition-all group"
                       >
                         <div className="min-w-0 pr-2">
                           <span className="font-bold text-xs text-slate-900">{user.nama}</span>
@@ -251,6 +257,7 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
                           </p>
                           <p className="text-[11px] text-slate-400 truncate">{user.alamat || '-'}</p>
                         </div>
+                        <ArrowRight size={14} className="text-slate-300 group-hover:text-emerald-700 transition-colors shrink-0" />
                       </div>
                     ))}
                   </div>
