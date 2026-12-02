@@ -1,12 +1,10 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, XCircle } from 'lucide-react';
-import PageHeader from '../../components/global/PageHeader';
 import { usePenggunaDashboard } from '../../hooks/manajemen-pengguna/usePenggunaDashboard';
 import PenggunaProfileCard from '../../components/manajemen-pengguna/PenggunaProfileCard';
 import PenggunaBpmSummaryCards from '../../components/manajemen-pengguna/PenggunaBpmSummaryCards';
 import PenggunaBpmChart from '../../components/manajemen-pengguna/PenggunaBpmChart';
 import PenggunaBpmHistoryTable from '../../components/manajemen-pengguna/PenggunaBpmHistoryTable';
-import { formatDateTime } from '../../utils/dateHelper';
 
 export default function PenggunaDashboardPage() {
   const { userId } = useParams();
@@ -29,7 +27,6 @@ export default function PenggunaDashboardPage() {
     isLoading,
     isRefreshing,
     error,
-    lastFetchedAt,
     refresh,
   } = usePenggunaDashboard(userId, initialPengguna);
 
@@ -42,39 +39,27 @@ export default function PenggunaDashboardPage() {
 
   return (
     <div className="space-y-5 w-full relative">
-      <PageHeader
-        title={pengguna?.name ? `Dashboard Pengguna · ${pengguna.name}` : 'Dashboard Pengguna'}
-        description="Pemantauan profil pengguna, ringkasan detak jantung (BPM), grafik tren, dan riwayat pengukuran."
-        actions={
-          <>
-            <Link
-              to="/manajemen-pengguna"
-              className="flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 h-10 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-colors shadow-2xs"
-            >
-              <ArrowLeft size={14} />
-              <span>Daftar Pengguna</span>
-            </Link>
-            <button
-              type="button"
-              onClick={refresh}
-              disabled={isRefreshing || isLoading}
-              className="flex items-center gap-2 bg-[#0b6f61] hover:bg-[#085d52] text-white px-4 h-10 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
-            >
-              <RefreshCw
-                size={14}
-                className={isRefreshing ? 'animate-spin' : ''}
-              />
-              <span>Muat Ulang</span>
-            </button>
-          </>
-        }
-      />
-
-      {lastFetchedAt && !error && (
-        <p className="text-[11.5px] text-slate-400 -mt-3">
-          Data terakhir disinkronkan: {formatDateTime(lastFetchedAt)}
-        </p>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          to="/manajemen-pengguna"
+          className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 h-10 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-colors shadow-2xs"
+        >
+          <ArrowLeft size={14} />
+          <span>Daftar Pengguna</span>
+        </Link>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={isRefreshing || isLoading}
+          className="inline-flex items-center gap-2 bg-[#0b6f61] hover:bg-[#085d52] text-white px-4 h-10 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
+        >
+          <RefreshCw
+            size={14}
+            className={isRefreshing ? 'animate-spin' : ''}
+          />
+          <span>Muat Ulang</span>
+        </button>
+      </div>
 
       {error ? (
         <div className="bg-white border border-red-200 rounded-2xl p-10 text-center shadow-xs space-y-3">

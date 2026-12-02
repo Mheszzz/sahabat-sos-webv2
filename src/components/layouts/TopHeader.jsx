@@ -48,15 +48,9 @@ function getBreadcrumbs(pathname) {
       { label: 'Kelola Relawan' },
     ];
   }
-  if (/^\/manajemen-pengguna\/\d+/.test(pathname)) {
-    return [
-      { label: 'Kelola Pengguna', to: '/manajemen-pengguna' },
-      { label: 'Dashboard Pengguna' },
-    ];
-  }
   if (pathname.startsWith('/manajemen-pengguna')) {
     return [
-      { label: 'Kelola Pengguna' },
+      { label: 'Kelola Pengguna', to: '/manajemen-pengguna' },
     ];
   }
   if (pathname.startsWith('/detail-laporan')) {
