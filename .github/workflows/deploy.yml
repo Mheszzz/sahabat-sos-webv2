@@ -15,6 +15,6 @@ jobs:
           git pull origin main
 
           cd $HOME/sahabat-sos
-          docker compose up -d --build web
+          docker compose up -d --build --no-deps web
 
           echo "✅ Web Admin berhasil dideploy di WSL!"
