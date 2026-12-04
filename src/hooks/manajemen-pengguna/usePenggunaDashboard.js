@@ -1,6 +1,57 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { penggunaService } from '../../api/services/penggunaService';
-import { getSafeTimestamp } from '../../utils/dateHelper';
+import { getSafeTimestamp, parseSafeDate } from '../../utils/dateHelper';
+import echo from '../../api/libs/echo';
+
+function formatLocalDateYmd(isoString) {
+  const d = parseSafeDate(isoString);
+  if (!d) return '';
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function computeSummaryFromRecords(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    return {
+      avg_bpm: null,
+      min_bpm: null,
+      max_bpm: null,
+      total_records: 0,
+    };
+  }
+
+  let sum = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  let count = 0;
+
+  for (const item of list) {
+    const val = Number(item?.bpm);
+    if (!Number.isFinite(val)) continue;
+    sum += val;
+    if (val < min) min = val;
+    if (val > max) max = val;
+    count += 1;
+  }
+
+  if (count === 0) {
+    return {
+      avg_bpm: null,
+      min_bpm: null,
+      max_bpm: null,
+      total_records: 0,
+    };
+  }
+
+  return {
+    avg_bpm: Math.round(sum / count),
+    min_bpm: min,
+    max_bpm: max,
+    total_records: count,
+  };
+}
 
 export function usePenggunaDashboard(userId, initialPengguna = null) {
   const [pengguna, setPengguna] = useState(initialPengguna);
@@ -83,6 +134,81 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
       active = false;
     };
   }, [fetchDetail]);
+
+  // Real-time update dashboard BPM pengguna via Laravel Reverb (channel command-center)
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = echo.private('command-center');
+
+    const handleHeartRateUpdated = (event) => {
+      const targetUserId = event?.user_id ?? event?.pengguna?.id;
+      if (targetUserId == null || String(targetUserId) !== String(userId)) {
+        return;
+      }
+
+      const incomingLatest = event?.latest || null;
+      if (incomingLatest) {
+        setLatest((prev) => {
+          if (!prev) return incomingLatest;
+          const prevTs = getSafeTimestamp(prev.recorded_at);
+          const nextTs = getSafeTimestamp(incomingLatest.recorded_at);
+          return nextTs >= prevTs ? incomingLatest : prev;
+        });
+      }
+
+      const incomingRecords = Array.isArray(event?.records)
+        ? event.records
+        : incomingLatest
+        ? [incomingLatest]
+        : [];
+
+      const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
+      const inCurrentPeriod = incomingRecords.filter((rec) => {
+        if (!rec?.recorded_at) return false;
+        if (periodMode === 'date' && selectedDate) {
+          return formatLocalDateYmd(rec.recorded_at) === selectedDate;
+        }
+        return getSafeTimestamp(rec.recorded_at) >= cutoffMs;
+      });
+
+      if (inCurrentPeriod.length > 0) {
+        setRecords((prev) => {
+          const mergedMap = new Map();
+          for (const item of prev) {
+            const key = item.id != null ? `id:${item.id}` : `ts:${getSafeTimestamp(item.recorded_at)}`;
+            mergedMap.set(key, item);
+          }
+          for (const item of inCurrentPeriod) {
+            const key = item.id != null ? `id:${item.id}` : `ts:${getSafeTimestamp(item.recorded_at)}`;
+            mergedMap.set(key, item);
+          }
+
+          const nextRecords = Array.from(mergedMap.values())
+            .sort((a, b) => getSafeTimestamp(a.recorded_at) - getSafeTimestamp(b.recorded_at))
+            .slice(-500);
+
+          setSummary(computeSummaryFromRecords(nextRecords));
+          return nextRecords;
+        });
+      }
+
+      setLastFetchedAt(new Date());
+
+      // Jika mobile mengirim batch besar (> jumlah yang dibawa event WS), lakukan silent refresh
+      if (Number(event?.saved_count || 0) > incomingRecords.length) {
+        void fetchDetail({ silent: true });
+      }
+    };
+
+    channel.listen('.HeartRateUpdated', handleHeartRateUpdated);
+    channel.listen('HeartRateUpdated', handleHeartRateUpdated);
+
+    return () => {
+      channel.stopListening('.HeartRateUpdated', handleHeartRateUpdated);
+      channel.stopListening('HeartRateUpdated', handleHeartRateUpdated);
+    };
+  }, [userId, periodMode, days, selectedDate, fetchDetail]);
 
   const handleSelectDays = useCallback((newDays) => {
     setPeriodMode('days');

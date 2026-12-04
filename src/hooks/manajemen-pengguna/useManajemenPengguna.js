@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { penggunaService } from '../../api/services/penggunaService';
+import echo from '../../api/libs/echo';
 
 export function useManajemenPengguna() {
   const [penggunaList, setPenggunaList] = useState([]);
@@ -19,6 +20,11 @@ export function useManajemenPengguna() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const penggunaListRef = useRef([]);
+
+  useEffect(() => {
+    penggunaListRef.current = penggunaList;
+  }, [penggunaList]);
 
   // Debounce search agar tidak memicu request setiap ketukan tombol
   useEffect(() => {
@@ -85,6 +91,50 @@ export function useManajemenPengguna() {
       active = false;
     };
   }, [fetchData]);
+
+  // Real-time update BPM pengguna via Laravel Reverb (channel command-center)
+  useEffect(() => {
+    const channel = echo.private('command-center');
+
+    const handleHeartRateUpdated = (event) => {
+      const targetUserId = event?.user_id ?? event?.pengguna?.id;
+      const incomingLatest = event?.latest;
+      if (targetUserId == null || !incomingLatest) return;
+
+      const existsInList = penggunaListRef.current.some(
+        (user) => String(user.id) === String(targetUserId)
+      );
+
+      if (existsInList) {
+        setPenggunaList((prev) =>
+          prev.map((user) => {
+            if (String(user.id) !== String(targetUserId)) return user;
+            return {
+              ...user,
+              latest_heart_rate: {
+                ...(user.latest_heart_rate || {}),
+                ...incomingLatest,
+              },
+            };
+          })
+        );
+      }
+
+      // Jika sedang memfilter berdasarkan kategori BPM, sinkronkan ulang secara senyap
+      // agar baris yang baru masuk/keluar kategori tetap akurat
+      if (kategoriBpm !== 'all' || (!existsInList && currentPage === 1 && !debouncedSearch)) {
+        void fetchData({ silent: true });
+      }
+    };
+
+    channel.listen('.HeartRateUpdated', handleHeartRateUpdated);
+    channel.listen('HeartRateUpdated', handleHeartRateUpdated);
+
+    return () => {
+      channel.stopListening('.HeartRateUpdated', handleHeartRateUpdated);
+      channel.stopListening('HeartRateUpdated', handleHeartRateUpdated);
+    };
+  }, [kategoriBpm, currentPage, debouncedSearch, fetchData]);
 
   const handleSetSearch = useCallback((val) => {
     setSearchQuery(val);
