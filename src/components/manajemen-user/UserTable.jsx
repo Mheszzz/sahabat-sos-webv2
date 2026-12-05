@@ -144,29 +144,29 @@ export default function UserTable({
   return (
     <div className="bg-white border border-[#eaedf1] rounded-2xl overflow-hidden shadow-xs">
       {/* Table responsive container */}
-      <div className="table-responsive">
-        <table className="w-full text-left border-collapse min-w-[850px]">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse min-w-[980px]">
           <thead>
             <tr className="bg-slate-50/80 border-b border-[#eaedf1]">
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider w-[50px] text-center">
+              <th className="py-3.5 px-3.5 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider w-[52px] text-center whitespace-nowrap">
                 No
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[220px]">
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[230px] whitespace-nowrap">
                 Profil Relawan
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[160px]">
-                Kontak & WhatsApp
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[195px] whitespace-nowrap">
+                Kontak &amp; WhatsApp
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[180px]">
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[190px] whitespace-nowrap">
                 Alamat Domisili
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[140px]">
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[165px] whitespace-nowrap">
                 Keahlian / Profesi
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider text-center w-[130px]">
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider text-center w-[135px] whitespace-nowrap">
                 {activeTab === 'pending' ? 'Status Verifikasi' : 'Status Keaktifan'}
               </th>
-              <th className="py-2.5 px-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider text-center w-[130px]">
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider text-right w-[125px] whitespace-nowrap">
                 Aksi
               </th>
             </tr>
@@ -259,24 +259,24 @@ export default function UserTable({
                     }`}
                   >
                     {/* No */}
-                    <td className="py-2 px-3 text-center">
-                      <span className="text-[11.5px] font-semibold text-slate-500">{rowNumber}</span>
+                    <td className="py-3.5 px-3.5 text-center align-middle">
+                      <span className="text-[12px] font-semibold text-slate-500 tabular-nums">{rowNumber}</span>
                     </td>
 
                     {/* Profil Relawan */}
-                    <td className="py-2 px-3">
-                      <div className="flex items-center gap-2.5">
+                    <td className="py-3.5 px-4 align-middle">
+                      <div className="flex items-center gap-3">
                         <div className="relative shrink-0">
                           {getAvatarUrl(item) ? (
                             <img
                               src={getAvatarUrl(item)}
                               alt={nama}
-                              className="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-2xs"
+                              className="w-9 h-9 rounded-full object-cover border border-slate-200 shadow-2xs"
                             />
                           ) : (
                             <InitialsAvatar
                               name={nama}
-                              size={32}
+                              size={36}
                               bgClass="bg-[#0b6f61]"
                             />
                           )}
@@ -293,7 +293,7 @@ export default function UserTable({
 
                         <div className="min-w-0">
                           <p
-                            className={`text-[12.5px] font-bold text-slate-900 transition-colors truncate leading-tight ${
+                            className={`text-[13.5px] font-bold text-slate-900 transition-colors truncate leading-tight ${
                               isDeactivated
                                 ? 'group-hover:text-red-700'
                                 : 'group-hover:text-[#0b6f61]'
@@ -301,18 +301,18 @@ export default function UserTable({
                           >
                             {nama}
                           </p>
-                          <p className="text-[11px] text-slate-500 truncate leading-tight mt-0.5">{email || '-'}</p>
+                          <p className="text-[11.5px] text-slate-500 truncate leading-tight mt-0.5">{email || '-'}</p>
 
                           {/* Indikator berkas KTP khusus tab pending verifikasi */}
                           {activeTab === 'pending' && (
                             <div className="mt-1 flex items-center gap-1">
                               {item.dokumen_kyc ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   <Check size={9} />
                                   <span>KTP Terlampir</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                   <X size={9} />
                                   <span>Tanpa KTP</span>
                                 </span>
@@ -324,12 +324,12 @@ export default function UserTable({
                     </td>
 
                     {/* Kontak & WhatsApp */}
-                    <td className="py-2 px-3">
+                    <td className="py-3.5 px-4 align-middle whitespace-nowrap">
                       {item.no_telp ? (
                         <div className="flex items-center gap-1.5">
-                          <div className="inline-flex items-center gap-1 text-[11.5px] text-slate-700 font-medium bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md">
-                            <Phone size={11} className="text-slate-400" />
-                            <span>{item.no_telp}</span>
+                          <div className="inline-flex items-center gap-1.5 text-[12px] text-slate-700 font-medium bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-lg">
+                            <Phone size={11} className="text-slate-400 shrink-0" />
+                            <span className="tabular-nums">{item.no_telp}</span>
                           </div>
 
                           {/* Quick WhatsApp button */}
@@ -338,7 +338,7 @@ export default function UserTable({
                               href={waUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-6.5 h-6.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition-colors"
+                              className="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition-colors shrink-0"
                               title="Kirim pesan WhatsApp langsung"
                             >
                               <MessageSquare size={12} />
@@ -349,7 +349,7 @@ export default function UserTable({
                           <button
                             type="button"
                             onClick={() => handleCopyPhone(item.id, item.no_telp)}
-                            className="w-6.5 h-6.5 rounded-md bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                             title="Salin nomor telepon"
                           >
                             {copiedId === item.id ? (
@@ -360,12 +360,12 @@ export default function UserTable({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[11.5px] text-slate-400">-</span>
+                        <span className="text-[12px] text-slate-400">-</span>
                       )}
                     </td>
 
                     {/* Domisili */}
-                    <td className="py-2 px-3">
+                    <td className="py-3.5 px-4 align-middle">
                       {item.alamat ? (
                         <div className="flex items-center gap-1.5 text-[12px] text-slate-600 max-w-[220px]">
                           <MapPin size={12} className="text-slate-400 shrink-0" />
@@ -374,27 +374,30 @@ export default function UserTable({
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[11.5px] text-slate-400">-</span>
+                        <span className="text-[12px] text-slate-400">-</span>
                       )}
                     </td>
 
                     {/* Pekerjaan / Keahlian */}
-                    <td className="py-2 px-3">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/60 max-w-[150px] truncate">
+                    <td className="py-3.5 px-4 align-middle">
+                      <span
+                        className="inline-block px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/60 max-w-[175px] truncate"
+                        title={item.pekerjaan || 'Relawan Umum'}
+                      >
                         {item.pekerjaan || 'Relawan Umum'}
                       </span>
                     </td>
 
                     {/* Status Column */}
-                    <td className="py-2 px-3 text-center">
+                    <td className="py-3.5 px-4 text-center align-middle">
                       {activeTab === 'pending' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200/90 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/90 whitespace-nowrap">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                           <span>Menunggu</span>
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
                             isActive
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -411,17 +414,17 @@ export default function UserTable({
                     </td>
 
                     {/* Action Column */}
-                    <td className="py-2 px-3 text-center">
+                    <td className="py-3.5 px-4 text-right align-middle whitespace-nowrap">
                       {activeTab === 'pending' ? (
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex items-center justify-end gap-1.5">
                           {/* Detail button */}
                           <button
                             type="button"
                             onClick={() => setSelectedRelawan(item)}
-                            className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6f61]"
+                            className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6f61]"
                             title="Tinjau Detail Berkas Pendaftaran"
                           >
-                            <Eye size={13} />
+                            <Eye size={14} />
                           </button>
 
                           {/* Approve button */}
@@ -429,13 +432,13 @@ export default function UserTable({
                             type="button"
                             disabled={loadingRowId === item.id}
                             onClick={() => handleRowVerify(item.id, 'terverifikasi')}
-                            className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                             title="Setujui Relawan"
                           >
                             {loadingRowId === item.id ? (
-                              <Loader2 size={12} className="animate-spin" />
+                              <Loader2 size={13} className="animate-spin" />
                             ) : (
-                              <Check size={13} />
+                              <Check size={14} />
                             )}
                           </button>
 
@@ -444,40 +447,40 @@ export default function UserTable({
                             type="button"
                             disabled={loadingRowId === item.id}
                             onClick={() => handleRowVerify(item.id, 'ditolak')}
-                            className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                             title="Tolak Pengajuan"
                           >
                             {loadingRowId === item.id ? (
-                              <Loader2 size={12} className="animate-spin" />
+                              <Loader2 size={13} className="animate-spin" />
                             ) : (
-                              <X size={13} />
+                              <X size={14} />
                             )}
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex items-center justify-end gap-1.5">
                           {/* Detail button */}
                           <button
                             type="button"
                             onClick={() => setSelectedRelawan(item)}
-                            className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0b6f61] hover:border-teal-300 hover:bg-teal-50 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6f61]"
+                            className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0b6f61] hover:border-teal-300 hover:bg-teal-50 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6f61]"
                             title="Lihat Profil Lengkap"
                           >
-                            <Eye size={13} />
+                            <Eye size={14} />
                           </button>
 
                           {/* Toggle status button with safe confirmation */}
                           <button
                             type="button"
                             onClick={() => openStatusConfirm(item, !isActive)}
-                            className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                               isActive
                                 ? 'bg-white border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 focus-visible:ring-rose-500'
                                 : 'bg-white border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 focus-visible:ring-emerald-500'
                             }`}
                             title={isActive ? 'Nonaktifkan Akun Relawan' : 'Aktifkan Kembali Akun Relawan'}
                           >
-                            <Power size={13} />
+                            <Power size={14} />
                           </button>
                         </div>
                       )}

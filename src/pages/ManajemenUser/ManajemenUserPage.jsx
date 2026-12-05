@@ -77,7 +77,7 @@ export default function ManajemenUserPage() {
   }
 
   return (
-    <div className="p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4 max-w-[1680px] w-full mx-auto relative">
+    <div className="space-y-4 w-full relative">
       {/* Toast Notification Banner */}
       {toast.show && (
         <div className="fixed top-6 right-6 z-50 animate-fade-in max-w-md shadow-xl rounded-2xl overflow-hidden border">

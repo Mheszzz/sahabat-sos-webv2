@@ -1,7 +1,5 @@
 import {
   Activity,
-  Phone,
-  MapPin,
   Clock,
   ChevronLeft,
   ChevronRight,
@@ -51,7 +49,7 @@ export default function PenggunaTable({
                   Profil Pengguna
                 </th>
                 <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[210px]">
-                  Kategori &amp; Catatan
+                  Kategori Disabilitas
                 </th>
                 <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[230px]">
                   Detak Jantung (BPM) Terbaru
@@ -115,8 +113,8 @@ export default function PenggunaTable({
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[260px]">
                 Profil Pengguna
               </th>
-              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[210px]">
-                Kategori &amp; Catatan
+              <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[180px]">
+                Kategori Disabilitas
               </th>
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[230px]">
                 Detak Jantung (BPM) Terbaru
@@ -143,71 +141,26 @@ export default function PenggunaTable({
                   className="hover:bg-slate-50/70 transition-colors group cursor-pointer"
                 >
                   {/* Kolom 1: Profil Pengguna */}
-                  <td className="p-4">
-                    <div className="flex items-start gap-3">
+                  <td className="py-3.5 px-4 align-middle">
+                    <div className="flex items-center gap-3">
                       <InitialsAvatar
                         name={nama}
                         src={user.foto_profile_url}
-                        size={42}
+                        size={38}
                       />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-[14px] font-bold text-slate-900 group-hover:text-[#0b6f61] transition-colors truncate">
-                            {nama}
-                          </p>
-                          <span className="text-[10.5px] font-mono font-semibold text-slate-400">
-                            #{user.id}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 mt-1 flex-wrap">
-                          {user.is_active === false ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                              Nonaktif
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              Aktif
-                            </span>
-                          )}
-                          {user.no_telp && (
-                            <span className="inline-flex items-center gap-1 text-[11.5px] text-slate-500">
-                              <Phone size={11} className="text-slate-400" />
-                              {user.no_telp}
-                            </span>
-                          )}
-                        </div>
-
-                        {user.alamat && (
-                          <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 truncate max-w-[230px]">
-                            <MapPin size={11} className="flex-shrink-0 text-slate-400" />
-                            <span className="truncate">{user.alamat}</span>
-                          </p>
-                        )}
-                      </div>
+                      <p className="text-[14px] font-bold text-slate-900 group-hover:text-[#0b6f61] transition-colors truncate">
+                        {nama}
+                      </p>
                     </div>
                   </td>
 
-                  {/* Kolom 2: Kategori & Catatan */}
-                  <td className="p-4">
-                    <div className="space-y-1.5 max-w-[300px]">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${kategoriBadgeClass}`}
-                      >
-                        {formatKategoriPengguna(kategoriKey)}
-                      </span>
-                      {user.catatan_medis ? (
-                        <p className="text-[12px] text-slate-600 line-clamp-2 leading-snug">
-                          {user.catatan_medis}
-                        </p>
-                      ) : (
-                        <p className="text-[11.5px] text-slate-400 italic">
-                          Tidak ada catatan medis
-                        </p>
-                      )}
-                    </div>
+                  {/* Kolom 2: Kategori Disabilitas */}
+                  <td className="py-3.5 px-4 align-middle">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${kategoriBadgeClass}`}
+                    >
+                      {formatKategoriPengguna(kategoriKey)}
+                    </span>
                   </td>
 
                   {/* Kolom 3: BPM Terbaru */}
