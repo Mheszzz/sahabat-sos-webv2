@@ -16,11 +16,14 @@ const initialNavItems = [
 ];
 
 const manajemenItems = [
-  { id: 'manajemen-admin', label: 'Kelola Admin', icon: UserCog },
-  { id: 'manajemen-user', label: 'Kelola Relawan', icon: Users },
-  { id: 'manajemen-pengguna', label: 'Kelola Pengguna', icon: HeartPulse },
-  { id: 'master-data', label: 'Master Data Laporan', icon: Database },
+  { id: 'manajemen-admin', label: 'Manajemen Admin', icon: UserCog },
+  { id: 'manajemen-user', label: 'Manajemen Relawan', icon: Users },
+  { id: 'manajemen-pengguna', label: 'Manajemen Pengguna', icon: HeartPulse },
 ];
+
+const masterDataItems = [
+  {id: 'master-data', label: 'Master Data Laporan', icon: Database},
+]
 
 function NavButton({ id, label, icon: Icon, badge, isActive, isCollapsed }) {
   if (isCollapsed) {
@@ -195,13 +198,17 @@ export default function Sidebar({ isOpen, onToggle, isCollapsed = false, onToggl
       return isSuperAdmin || hasPerm('kelola_relawan') || hasPerm('verifikasi_relawan');
     }
     if (item.id === 'manajemen-pengguna') {
-      return true;
+      return isSuperAdmin || hasPerm('kelola_pengguna');
     }
+    return true;
+  });
+
+  const visibleMasterDataItems = masterDataItems.filter((item) => {
     if (item.id === 'master-data') {
       return isSuperAdmin || hasPerm('kelola_admin');
     }
     return true;
-  });
+  })
 
   const displayName = currentUser?.name || currentUser?.nama || 'Admin';
   const displayRole = isSuperAdmin ? 'Super Admin' : (currentUser?.role || 'Admin');
@@ -253,16 +260,13 @@ export default function Sidebar({ isOpen, onToggle, isCollapsed = false, onToggl
                 <img src="/logo.png" alt="Sahabat SOS Logo" className="h-8 w-8 object-contain rounded-md bg-white p-0.5 flex-shrink-0 shadow-sm" />
                 <div className="min-w-0">
                   <h1 className="text-white font-extrabold text-[15px] tracking-tight leading-none truncate">Sahabat SOS</h1>
-                  <p className="text-[#34d399] text-[10px] font-bold uppercase tracking-[0.12em] mt-[3px] leading-none opacity-80">
-                    Admin Command
-                  </p>
                 </div>
               </div>
               <button
                 onClick={onToggleCollapse}
                 className="hidden md:flex w-7 h-7 items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                title="Ciutkan Sidebar"
-                aria-label="Ciutkan Sidebar"
+                title="Tutup Sidebar"
+                aria-label="Tutup Sidebar"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -297,6 +301,24 @@ export default function Sidebar({ isOpen, onToggle, isCollapsed = false, onToggl
               )}
               <div className="space-y-0.5">
                 {visibleManajemenItems.map(item => (
+                  <NavButton key={item.id} {...item} isActive={isItemActive(item.id)} isCollapsed={isCollapsed} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Manajemen Section */}
+          {visibleMasterDataItems.length > 0 && (
+            <div className="mt-4">
+              {!isCollapsed ? (
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300/80 px-2.5 mb-2">
+                  Master Data
+                </p>
+              ) : (
+                <div className="w-8 h-[1px] bg-white/[0.1] mx-auto mb-2" />
+              )}
+              <div className="space-y-0.5">
+                {visibleMasterDataItems.map(item => (
                   <NavButton key={item.id} {...item} isActive={isItemActive(item.id)} isCollapsed={isCollapsed} />
                 ))}
               </div>

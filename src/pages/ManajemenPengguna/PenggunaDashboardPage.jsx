@@ -1,15 +1,27 @@
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, XCircle } from 'lucide-react';
 import { usePenggunaDashboard } from '../../hooks/manajemen-pengguna/usePenggunaDashboard';
+import { useLiveClock } from '../../hooks/useLiveClock';
 import PenggunaProfileCard from '../../components/manajemen-pengguna/PenggunaProfileCard';
 import PenggunaBpmSummaryCards from '../../components/manajemen-pengguna/PenggunaBpmSummaryCards';
 import PenggunaBpmChart from '../../components/manajemen-pengguna/PenggunaBpmChart';
 import PenggunaBpmHistoryTable from '../../components/manajemen-pengguna/PenggunaBpmHistoryTable';
+import PenggunaAccessDenied from '../../components/manajemen-pengguna/PenggunaAccessDenied';
 
 export default function PenggunaDashboardPage() {
   const { userId } = useParams();
   const location = useLocation();
+  const { currentUser } = useOutletContext() || {};
   const initialPengguna = location.state?.pengguna || null;
+  const now = useLiveClock();
+
+  const isSuperAdmin =
+    currentUser?.role?.toLowerCase() === 'superadmin' ||
+    currentUser?.role?.toLowerCase() === 'super admin';
+  const canAccess =
+    isSuperAdmin ||
+    (Array.isArray(currentUser?.permissions) &&
+      currentUser.permissions.includes('kelola_pengguna'));
 
   const {
     pengguna,
@@ -28,7 +40,11 @@ export default function PenggunaDashboardPage() {
     isRefreshing,
     error,
     refresh,
-  } = usePenggunaDashboard(userId, initialPengguna);
+  } = usePenggunaDashboard(userId, initialPengguna, { enabled: canAccess });
+
+  if (!canAccess) {
+    return <PenggunaAccessDenied />;
+  }
 
   const periodLabel =
     periodMode === 'date' && selectedDate
@@ -92,6 +108,7 @@ export default function PenggunaDashboardPage() {
             pengguna={pengguna}
             latest={latest}
             isLoading={isLoading}
+            now={now}
           />
 
           {/* 2. Ringkasan BPM */}
@@ -100,25 +117,30 @@ export default function PenggunaDashboardPage() {
             summary={summary}
             periodLabel={periodLabel}
             isLoading={isLoading}
+            now={now}
           />
 
           {/* 3. Grafik Riwayat BPM */}
           <PenggunaBpmChart
             records={chartRecords}
+            latest={latest}
             periodMode={periodMode}
             days={days}
             selectedDate={selectedDate}
             onSelectDays={handleSelectDays}
             onSelectDate={handleSelectDate}
             isLoading={isLoading}
+            now={now}
           />
 
           {/* 4. Riwayat Pengukuran BPM */}
           <PenggunaBpmHistoryTable
             records={historyRecords}
+            latest={latest}
             historyOrder={historyOrder}
             onToggleOrder={setHistoryOrder}
             isLoading={isLoading}
+            now={now}
           />
         </>
       )}

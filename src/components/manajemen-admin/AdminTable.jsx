@@ -25,6 +25,10 @@ const PERMISSION_CONFIG = {
     label: 'Broadcast Sirene Posko',
     badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
   },
+  kelola_pengguna: {
+    label: 'Kelola Pengguna',
+    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+  },
   kelola_admin: {
     label: 'Kelola Administrator',
     badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',

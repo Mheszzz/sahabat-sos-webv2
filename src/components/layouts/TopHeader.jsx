@@ -99,16 +99,6 @@ export default function TopHeader({ onMenuToggle, isCollapsed, onToggleCollapse 
             <Menu size={18} />
           </button>
 
-          {/* Desktop collapse/expand toggle */}
-          <button
-            onClick={onToggleCollapse}
-            className="hidden md:flex min-h-[36px] min-w-[36px] h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6f61] focus-visible:ring-offset-2 shrink-0 cursor-pointer"
-            title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-            aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-          >
-            <Menu size={16} />
-          </button>
-
           <nav className="hidden sm:flex items-center gap-1.5 text-[13px] font-medium truncate" aria-label="Breadcrumb">
             {crumbs.map((crumb, idx) => {
               const isLast = idx === crumbs.length - 1;

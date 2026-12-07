@@ -53,7 +53,7 @@ function computeSummaryFromRecords(list) {
   };
 }
 
-export function usePenggunaDashboard(userId, initialPengguna = null) {
+export function usePenggunaDashboard(userId, initialPengguna = null, { enabled = true } = {}) {
   const [pengguna, setPengguna] = useState(initialPengguna);
   const [latest, setLatest] = useState(initialPengguna?.latest_heart_rate || null);
   const [summary, setSummary] = useState({
@@ -70,13 +70,14 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
   const [selectedDate, setSelectedDate] = useState('');
   const [historyOrder, setHistoryOrder] = useState('desc'); // 'desc' | 'asc'
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [lastFetchedAt, setLastFetchedAt] = useState(null);
 
   const fetchDetail = useCallback(async ({ silent = false } = {}) => {
-    if (!userId) return;
+    if (!enabled || !userId) return;
+
     if (!silent) {
       setIsLoading(true);
     }
@@ -121,9 +122,11 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
     } finally {
       setIsLoading(false);
     }
-  }, [userId, periodMode, days, selectedDate]);
+  }, [enabled, userId, periodMode, days, selectedDate]);
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     let active = true;
     const run = async () => {
       if (!active) return;
@@ -133,11 +136,11 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
     return () => {
       active = false;
     };
-  }, [fetchDetail]);
+  }, [enabled, fetchDetail]);
 
   // Real-time update dashboard BPM pengguna via Laravel Reverb (channel command-center)
   useEffect(() => {
-    if (!userId) return;
+    if (!enabled || !userId) return undefined;
 
     const channel = echo.private('command-center');
 
@@ -208,7 +211,7 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
       channel.stopListening('.HeartRateUpdated', handleHeartRateUpdated);
       channel.stopListening('HeartRateUpdated', handleHeartRateUpdated);
     };
-  }, [userId, periodMode, days, selectedDate, fetchDetail]);
+  }, [enabled, userId, periodMode, days, selectedDate, fetchDetail]);
 
   const handleSelectDays = useCallback((newDays) => {
     setPeriodMode('days');
@@ -227,6 +230,7 @@ export function usePenggunaDashboard(userId, initialPengguna = null) {
   }, []);
 
   const refresh = async () => {
+    if (!enabled) return;
     setIsRefreshing(true);
     try {
       await fetchDetail({ silent: true });

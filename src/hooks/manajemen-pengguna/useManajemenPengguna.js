@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { penggunaService } from '../../api/services/penggunaService';
 import echo from '../../api/libs/echo';
 
-export function useManajemenPengguna() {
+export function useManajemenPengguna({ enabled = true } = {}) {
   const [penggunaList, setPenggunaList] = useState([]);
   const [meta, setMeta] = useState({
     current_page: 1,
@@ -17,7 +17,7 @@ export function useManajemenPengguna() {
   const [kategoriBpm, setKategoriBpm] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const penggunaListRef = useRef([]);
@@ -35,6 +35,8 @@ export function useManajemenPengguna() {
   }, [searchQuery]);
 
   const fetchData = useCallback(async ({ silent = false } = {}) => {
+    if (!enabled) return;
+
     if (!silent) {
       setIsLoading(true);
     }
@@ -78,9 +80,11 @@ export function useManajemenPengguna() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, debouncedSearch, kategoriUser, kategoriBpm]);
+  }, [enabled, currentPage, debouncedSearch, kategoriUser, kategoriBpm]);
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     let active = true;
     const run = async () => {
       if (!active) return;
@@ -90,10 +94,12 @@ export function useManajemenPengguna() {
     return () => {
       active = false;
     };
-  }, [fetchData]);
+  }, [enabled, fetchData]);
 
   // Real-time update BPM pengguna via Laravel Reverb (channel command-center)
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const channel = echo.private('command-center');
 
     const handleHeartRateUpdated = (event) => {
@@ -134,7 +140,7 @@ export function useManajemenPengguna() {
       channel.stopListening('.HeartRateUpdated', handleHeartRateUpdated);
       channel.stopListening('HeartRateUpdated', handleHeartRateUpdated);
     };
-  }, [kategoriBpm, currentPage, debouncedSearch, fetchData]);
+  }, [enabled, kategoriBpm, currentPage, debouncedSearch, fetchData]);
 
   const handleSetSearch = useCallback((val) => {
     setSearchQuery(val);
@@ -164,6 +170,7 @@ export function useManajemenPengguna() {
   );
 
   const refreshAll = async () => {
+    if (!enabled) return;
     setIsRefreshing(true);
     try {
       await fetchData({ silent: true });

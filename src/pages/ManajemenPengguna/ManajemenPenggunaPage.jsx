@@ -1,12 +1,25 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/global/PageHeader';
 import { useManajemenPengguna } from '../../hooks/manajemen-pengguna/useManajemenPengguna';
+import { useLiveClock } from '../../hooks/useLiveClock';
 import PenggunaFilters from '../../components/manajemen-pengguna/PenggunaFilters';
 import PenggunaTable from '../../components/manajemen-pengguna/PenggunaTable';
+import PenggunaAccessDenied from '../../components/manajemen-pengguna/PenggunaAccessDenied';
 
 export default function ManajemenPenggunaPage() {
   const navigate = useNavigate();
+  const { currentUser } = useOutletContext() || {};
+  const now = useLiveClock();
+
+  const isSuperAdmin =
+    currentUser?.role?.toLowerCase() === 'superadmin' ||
+    currentUser?.role?.toLowerCase() === 'super admin';
+  const canAccess =
+    isSuperAdmin ||
+    (Array.isArray(currentUser?.permissions) &&
+      currentUser.permissions.includes('kelola_pengguna'));
+
   const {
     penggunaList,
     meta,
@@ -23,7 +36,11 @@ export default function ManajemenPenggunaPage() {
     isRefreshing,
     error,
     refreshAll,
-  } = useManajemenPengguna();
+  } = useManajemenPengguna({ enabled: canAccess });
+
+  if (!canAccess) {
+    return <PenggunaAccessDenied />;
+  }
 
   const handleSelectPengguna = (pengguna) => {
     navigate(`/manajemen-pengguna/${pengguna.id}`, {
@@ -35,7 +52,7 @@ export default function ManajemenPenggunaPage() {
     <div className="space-y-5 w-full relative">
       <PageHeader
         title="Manajemen Pengguna"
-        description="Pantau profil pengguna terdaftar dan buka dashboard detak jantung (BPM) per pengguna."
+        description="Pantau profil, kategori disabilitas, dan data detak jantung (BPM) pengguna secara real-time."
         actions={
           <button
             type="button"
@@ -70,6 +87,7 @@ export default function ManajemenPenggunaPage() {
         error={error}
         onSelectPengguna={handleSelectPengguna}
         onPageChange={setCurrentPage}
+        now={now}
       />
     </div>
   );

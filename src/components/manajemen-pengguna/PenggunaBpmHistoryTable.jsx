@@ -9,9 +9,14 @@ import {
 } from 'lucide-react';
 import {
   formatSourceLabel,
+  isBpmLiveNow,
   resolveBpmCategory,
 } from '../../utils/bpmHelper';
-import { formatDateTime, formatRelativeTime } from '../../utils/dateHelper';
+import {
+  formatDateTime,
+  formatRelativeTime,
+  getSafeTimestamp,
+} from '../../utils/dateHelper';
 
 /**
  * PenggunaBpmHistoryTable (Section 4: Riwayat Pengukuran BPM)
@@ -20,9 +25,11 @@ import { formatDateTime, formatRelativeTime } from '../../utils/dateHelper';
  */
 export default function PenggunaBpmHistoryTable({
   records,
+  latest,
   historyOrder,
   onToggleOrder,
   isLoading,
+  now,
 }) {
   const [page, setPage] = useState(1);
   const pageSize = 15;
@@ -108,11 +115,22 @@ export default function PenggunaBpmHistoryTable({
                 {paginatedRecords.map((rec, idx) => {
                   const meta = resolveBpmCategory(rec.bpm, rec.kategori);
                   const sourceLabel = formatSourceLabel(rec.source);
+                  const isLatest =
+                    latest &&
+                    (latest.id != null && rec.id != null
+                      ? String(latest.id) === String(rec.id)
+                      : getSafeTimestamp(latest.recorded_at) ===
+                        getSafeTimestamp(rec.recorded_at));
+                  const isLive = isLatest && isBpmLiveNow(latest, now);
 
                   return (
                     <tr
                       key={rec.id || `${rec.recorded_at}-${idx}`}
-                      className="hover:bg-slate-50/60 transition-colors"
+                      className={`transition-colors ${
+                        isLatest
+                          ? 'bg-emerald-50/30'
+                          : 'hover:bg-slate-50/60'
+                      }`}
                     >
                       {/* Waktu */}
                       <td className="p-4">
@@ -136,8 +154,12 @@ export default function PenggunaBpmHistoryTable({
                           </span>
                         </div>
                         {(rec.min_bpm != null || rec.max_bpm != null) && (
-                          <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
-                            Min {rec.min_bpm ?? '-'} · Maks {rec.max_bpm ?? '-'} BPM
+                          <p
+                            className="text-[11px] text-slate-500 tabular-nums mt-0.5"
+                            title="Nilai min/maks kumulatif selama sesi live, bukan rentang pada detik tersebut."
+                          >
+                            Rentang sesi: {rec.min_bpm ?? '-'}–
+                            {rec.max_bpm ?? '-'} BPM
                           </p>
                         )}
                       </td>
@@ -166,8 +188,14 @@ export default function PenggunaBpmHistoryTable({
                             <Watch size={13} className="text-slate-400" />
                             {rec.device_name || sourceLabel || 'Tidak tercatat'}
                           </span>
-                          {rec.is_live && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                          {isLatest && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">
+                              Terbaru
+                            </span>
+                          )}
+                          {isLive && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                               Live
                             </span>
                           )}

@@ -7,6 +7,7 @@ const PERMISSION_CONFIG = {
   pantau_peta: 'Pantau Peta Kasus',
   kelola_relawan: 'Kelola Relawan',
   broadcast_sirene: 'Broadcast Sirene Posko',
+  kelola_pengguna: 'Kelola Pengguna',
   kelola_admin: 'Kelola Administrator',
 };
 

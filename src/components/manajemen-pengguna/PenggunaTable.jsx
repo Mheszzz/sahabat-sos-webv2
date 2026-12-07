@@ -13,6 +13,8 @@ import {
   KATEGORI_PENGGUNA_BADGES,
   formatKategoriPengguna,
   formatSourceLabel,
+  isBpmDataFresh,
+  isBpmLiveNow,
   resolveBpmCategory,
 } from '../../utils/bpmHelper';
 import { formatDateTime, formatRelativeTime } from '../../utils/dateHelper';
@@ -37,6 +39,7 @@ export default function PenggunaTable({
   error,
   onSelectPengguna,
   onPageChange,
+  now,
 }) {
   if (isLoading) {
     return (
@@ -46,7 +49,7 @@ export default function PenggunaTable({
             <thead>
               <tr className="bg-slate-50/80 border-b border-[#eaedf1]">
                 <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[260px]">
-                  Profil Pengguna
+                  Pengguna
                 </th>
                 <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[210px]">
                   Kategori Disabilitas
@@ -111,13 +114,13 @@ export default function PenggunaTable({
           <thead>
             <tr className="bg-slate-50/80 border-b border-[#eaedf1]">
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[260px]">
-                Profil Pengguna
+                Pengguna
               </th>
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[180px]">
                 Kategori Disabilitas
               </th>
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider min-w-[230px]">
-                Detak Jantung (BPM) Terbaru
+                Detak Jantung (BPM)
               </th>
               <th className="py-3.5 px-4 text-[11.5px] font-bold text-slate-700 uppercase tracking-wider text-right whitespace-nowrap w-[168px]">
                 Aksi
@@ -133,6 +136,8 @@ export default function PenggunaTable({
               const kategoriBadgeClass =
                 KATEGORI_PENGGUNA_BADGES[kategoriKey] || KATEGORI_PENGGUNA_BADGES.umum;
               const sourceLabel = formatSourceLabel(latestHr?.source);
+              const isLive = isBpmLiveNow(latestHr, now);
+              const isFresh = isBpmDataFresh(latestHr, now);
 
               return (
                 <tr
@@ -166,7 +171,7 @@ export default function PenggunaTable({
                   {/* Kolom 3: BPM Terbaru */}
                   <td className="p-4">
                     {latestHr ? (
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[20px] font-black text-slate-900 tabular-nums leading-none">
                             {latestHr.bpm}
@@ -182,13 +187,24 @@ export default function PenggunaTable({
                             />
                             {bpmMeta.label}
                           </span>
-                          {latestHr.is_live && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                          {isLive ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                               Live
                             </span>
+                          ) : (
+                            isFresh &&
+                            latestHr.is_live === false && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200 text-[10px] font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                                Tersinkron
+                              </span>
+                            )
                           )}
                         </div>
+                        <p className="text-[11px] text-slate-500">
+                          {bpmMeta.helperText}
+                        </p>
                         <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
                           {latestHr.recorded_at && (
                             <span

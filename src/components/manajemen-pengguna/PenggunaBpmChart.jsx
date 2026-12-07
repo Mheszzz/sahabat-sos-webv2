@@ -1,7 +1,14 @@
 import { useState, useMemo } from 'react';
-import { Activity, Calendar } from 'lucide-react';
-import { resolveBpmCategory } from '../../utils/bpmHelper';
-import { formatDateTime, parseSafeDate } from '../../utils/dateHelper';
+import { Activity, Calendar, Clock, Wifi, WifiOff } from 'lucide-react';
+import {
+  isBpmLiveNow,
+  resolveBpmCategory,
+} from '../../utils/bpmHelper';
+import {
+  formatDateTime,
+  formatRelativeTime,
+  parseSafeDate,
+} from '../../utils/dateHelper';
 
 const PERIOD_OPTIONS = [
   { days: 1, label: '24 Jam' },
@@ -10,15 +17,45 @@ const PERIOD_OPTIONS = [
   { days: 30, label: '30 Hari' },
 ];
 
-function formatAxisLabel(isoString, isSingleDay) {
+function getAxisMode(records) {
+  const timestamps = (Array.isArray(records) ? records : [])
+    .map((rec) => parseSafeDate(rec?.recorded_at))
+    .filter(Boolean);
+
+  if (timestamps.length === 0) return 'time';
+
+  const uniqueDays = new Set(
+    timestamps.map(
+      (date) =>
+        `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+    )
+  );
+
+  if (uniqueDays.size === 1) return 'time';
+
+  const spanMs =
+    Math.max(...timestamps.map((date) => date.getTime())) -
+    Math.min(...timestamps.map((date) => date.getTime()));
+
+  return spanMs <= 36 * 60 * 60 * 1000 ? 'datetime' : 'date';
+}
+
+function formatAxisLabel(isoString, mode) {
   const d = parseSafeDate(isoString);
   if (!d) return '';
-  if (isSingleDay) {
-    return d
-      .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-      .replace(':', '.');
-  }
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+
+  const time = d
+    .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    .replace(':', '.');
+
+  if (mode === 'time') return time;
+
+  const date = d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+  });
+
+  return mode === 'datetime' ? `${date} ${time}` : date;
 }
 
 /**
@@ -28,16 +65,19 @@ function formatAxisLabel(isoString, isSingleDay) {
  */
 export default function PenggunaBpmChart({
   records,
+  latest,
   periodMode,
   days,
   selectedDate,
   onSelectDays,
   onSelectDate,
   isLoading,
+  now,
 }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const isSingleDay = periodMode === 'date' || days === 1;
+  const axisMode = useMemo(() => getAxisMode(records), [records]);
+  const isLive = isBpmLiveNow(latest, now);
 
   const chartModel = useMemo(() => {
     const safeRecords = Array.isArray(records) ? records : [];
@@ -118,6 +158,9 @@ export default function PenggunaBpmChart({
 
   const activePoint =
     chartModel && hoveredIdx !== null ? chartModel.points[hoveredIdx] : null;
+  const displayPoint =
+    activePoint ||
+    (chartModel ? chartModel.points[chartModel.points.length - 1] : null);
 
   return (
     <div className="bg-white border border-[#eaedf1] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
@@ -131,6 +174,30 @@ export default function PenggunaBpmChart({
           <p className="text-[12px] text-slate-500 mt-0.5">
             Pergerakan detak jantung pengguna berdasarkan waktu pencatatan backend
           </p>
+          {latest?.recorded_at && (
+            <div className="flex items-center gap-1.5 mt-1.5">
+              {isLive ? (
+                <>
+                  <Wifi size={11} className="text-emerald-600" />
+                  <span className="text-[11px] font-semibold text-emerald-700">
+                    Live
+                  </span>
+                </>
+              ) : (
+                <>
+                  <WifiOff size={11} className="text-slate-400" />
+                  <span className="text-[11px] text-slate-500">
+                    Data terakhir {formatRelativeTime(latest.recorded_at)}
+                  </span>
+                </>
+              )}
+              {latest.device_name && (
+                <span className="text-[11px] text-slate-400">
+                  · {latest.device_name}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -195,57 +262,64 @@ export default function PenggunaBpmChart({
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Bar Info Hover / Titik Terpilih */}
+          {/* Bar Info Titik Terpilih / Data Terbaru */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-100 text-[12px] min-h-[38px]">
-            {activePoint ? (
+            {displayPoint && (
               <>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="font-black text-slate-900 tabular-nums text-[14px]">
-                    {activePoint.record.bpm} BPM
+                    {displayPoint.record.bpm} BPM
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${activePoint.meta.badgeClass}`}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${displayPoint.meta.badgeClass}`}
                   >
-                    {activePoint.meta.label}
+                    {displayPoint.meta.label}
                   </span>
-                  {(activePoint.record.min_bpm != null ||
-                    activePoint.record.max_bpm != null) && (
+                  {!activePoint && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 text-[9.5px] font-bold uppercase tracking-wider">
+                      Terbaru
+                    </span>
+                  )}
+                  {(displayPoint.record.min_bpm != null ||
+                    displayPoint.record.max_bpm != null) && (
                     <span className="text-slate-500 tabular-nums">
-                      Rentang: {activePoint.record.min_bpm ?? '-'}–
-                      {activePoint.record.max_bpm ?? '-'} BPM
+                      Rentang sesi: {displayPoint.record.min_bpm ?? '-'}–
+                      {displayPoint.record.max_bpm ?? '-'} BPM
                     </span>
                   )}
-                  {activePoint.record.device_name && (
+                  {displayPoint.record.device_name && (
                     <span className="text-slate-500">
-                      · {activePoint.record.device_name}
+                      · {displayPoint.record.device_name}
                     </span>
                   )}
                 </div>
-                <span className="font-semibold text-slate-600">
-                  {formatDateTime(activePoint.record.recorded_at)}
-                </span>
-              </>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between w-full gap-2 text-slate-500">
-                <span>
-                  Arahkan kursor ke titik grafik untuk melihat detail waktu dan nilai BPM.
-                </span>
-                <div className="flex items-center gap-3 text-[11px]">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-[#0b6f61]" />
-                    Normal (60–100)
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-amber-600" />
-                    Di Bawah Normal
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-rose-600" />
-                    Tinggi
+                <div className="flex items-center gap-1.5 text-slate-500">
+                  <Clock size={11} className="text-slate-400" />
+                  <span className="font-semibold">
+                    {formatDateTime(displayPoint.record.recorded_at)}
                   </span>
                 </div>
-              </div>
+              </>
             )}
+          </div>
+
+          {/* Legend Kategori */}
+          <div className="flex flex-wrap items-center gap-3 px-1 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-[#0b6f61]" />
+              Normal (60–100)
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-amber-600" />
+              Di Bawah Normal
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              Tinggi
+            </span>
+            <span className="ml-auto text-slate-400">
+              Arahkan kursor ke titik untuk melihat detail
+            </span>
           </div>
 
           {/* Responsive SVG Line Chart */}
@@ -362,23 +436,29 @@ export default function PenggunaBpmChart({
                 );
               })}
 
-              {/* X-Axis Labels */}
-              {chartModel.points.map((pt) => {
-                if (!chartModel.xLabelIndices.has(pt.idx)) return null;
-                return (
-                  <text
-                    key={`x-${pt.idx}`}
-                    x={pt.x}
-                    y={chartModel.height - 10}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight="500"
-                    fill="#64748b"
-                  >
-                    {formatAxisLabel(pt.record.recorded_at, isSingleDay)}
-                  </text>
-                );
-              })}
+              {/* X-Axis Labels (unik agar tanggal/waktu tidak berulang) */}
+              {(() => {
+                const seenLabels = new Set();
+                return chartModel.points.map((pt) => {
+                  if (!chartModel.xLabelIndices.has(pt.idx)) return null;
+                  const label = formatAxisLabel(pt.record.recorded_at, axisMode);
+                  if (!label || seenLabels.has(label)) return null;
+                  seenLabels.add(label);
+                  return (
+                    <text
+                      key={`x-${pt.idx}`}
+                      x={pt.x}
+                      y={chartModel.height - 10}
+                      textAnchor="middle"
+                      fontSize="10.5"
+                      fontWeight="500"
+                      fill="#64748b"
+                    >
+                      {label}
+                    </text>
+                  );
+                });
+              })()}
             </svg>
           </div>
         </div>

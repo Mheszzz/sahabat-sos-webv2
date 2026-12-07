@@ -5,20 +5,26 @@ import {
   TrendingDown,
   Clock,
   Info,
+  Watch,
 } from 'lucide-react';
-import { resolveBpmCategory } from '../../utils/bpmHelper';
+import {
+  isBpmDataFresh,
+  isBpmLiveNow,
+  resolveBpmCategory,
+} from '../../utils/bpmHelper';
 import { formatDateTime, formatRelativeTime } from '../../utils/dateHelper';
 
 /**
  * PenggunaBpmSummaryCards (Section 2: Ringkasan BPM)
- * Menampilkan BPM saat ini (terbaru), rata-rata, tertinggi, dan terendah
- * sesuai data backend (latest & summary) tanpa klaim diagnosis medis.
+ * Menampilkan BPM terbaru, rata-rata, tertinggi, dan terendah.
+ * Hanya kartu BPM Terbaru yang diberi warna kategori agar fokus tetap jelas.
  */
 export default function PenggunaBpmSummaryCards({
   latest,
   summary,
   periodLabel,
   isLoading,
+  now,
 }) {
   if (isLoading && !latest && summary?.total_records === 0) {
     return (
@@ -39,6 +45,8 @@ export default function PenggunaBpmSummaryCards({
 
   const latestBpm = latest?.bpm ?? null;
   const latestMeta = resolveBpmCategory(latestBpm, latest?.kategori);
+  const isLive = isBpmLiveNow(latest, now);
+  const isFresh = isBpmDataFresh(latest, now);
 
   const avgBpm = summary?.avg_bpm ?? null;
   const maxBpm = summary?.max_bpm ?? null;
@@ -48,25 +56,31 @@ export default function PenggunaBpmSummaryCards({
   return (
     <div className="space-y-2.5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: BPM Saat Ini (Terbaru) */}
-        <div className="bg-white border border-[#eaedf1] rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+        {/* Card 1: BPM Terbaru dengan warna kategori */}
+        <div
+          className={`border rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3 ${latestMeta.cardClass}`}
+        >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[12px] font-semibold text-slate-500">
+              <p className="text-[12px] font-semibold text-slate-600">
                 BPM Terbaru
               </p>
               <div className="flex items-baseline gap-1.5 mt-1.5">
-                <span className="text-[32px] font-black text-slate-900 leading-none tabular-nums">
+                <span
+                  className={`text-[32px] font-black leading-none tabular-nums ${latestMeta.valueClass}`}
+                >
                   {latestBpm !== null ? latestBpm : '-'}
                 </span>
                 {latestBpm !== null && (
-                  <span className="text-[12px] font-bold text-slate-400">
+                  <span className="text-[12px] font-bold text-slate-500">
                     BPM
                   </span>
                 )}
               </div>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0">
+            <div
+              className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${latestMeta.iconWrapClass}`}
+            >
               <HeartPulse size={21} />
             </div>
           </div>
@@ -79,24 +93,42 @@ export default function PenggunaBpmSummaryCards({
                 <span className={`w-1.5 h-1.5 rounded-full ${latestMeta.dotClass}`} />
                 {latestMeta.label}
               </span>
-              {latest?.is_live && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              {isLive ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                   Live
                 </span>
+              ) : (
+                isFresh &&
+                latest?.is_live === false && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/70 text-slate-600 border border-slate-200 text-[10px] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                    Tersinkron
+                  </span>
+                )
               )}
             </div>
-            <p className="text-[11px] text-slate-400 flex items-center gap-1">
-              <Clock size={11} className="flex-shrink-0" />
-              {latest?.recorded_at ? (
-                <span title={formatDateTime(latest.recorded_at)}>
-                  {formatRelativeTime(latest.recorded_at)} ·{' '}
-                  {formatDateTime(latest.recorded_at)}
-                </span>
-              ) : (
-                <span>Belum ada pengukuran</span>
+
+            <div className="space-y-0.5">
+              <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                <Clock size={11} className="flex-shrink-0" />
+                {latest?.recorded_at ? (
+                  <span title={formatDateTime(latest.recorded_at)}>
+                    {isLive
+                      ? 'Baru saja'
+                      : formatRelativeTime(latest.recorded_at)}
+                  </span>
+                ) : (
+                  <span>Belum ada pengukuran</span>
+                )}
+              </p>
+              {latest?.device_name && (
+                <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                  <Watch size={11} className="flex-shrink-0" />
+                  <span className="truncate">{latest.device_name}</span>
+                </p>
               )}
-            </p>
+            </div>
           </div>
         </div>
 
@@ -118,12 +150,13 @@ export default function PenggunaBpmSummaryCards({
                 )}
               </div>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-teal-50 text-[#0b6f61] flex items-center justify-center flex-shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center flex-shrink-0">
               <Activity size={21} />
             </div>
           </div>
           <p className="text-[11.5px] text-slate-500">
-            Dihitung dari <span className="font-bold text-slate-700">{totalRecords}</span>{' '}
+            Dihitung dari{' '}
+            <span className="font-bold text-slate-700">{totalRecords}</span>{' '}
             pengukuran ({periodLabel})
           </p>
         </div>
@@ -146,7 +179,7 @@ export default function PenggunaBpmSummaryCards({
                 )}
               </div>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center flex-shrink-0">
               <TrendingUp size={21} />
             </div>
           </div>
@@ -173,7 +206,7 @@ export default function PenggunaBpmSummaryCards({
                 )}
               </div>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center flex-shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center flex-shrink-0">
               <TrendingDown size={21} />
             </div>
           </div>
@@ -181,14 +214,6 @@ export default function PenggunaBpmSummaryCards({
             Nilai terendah pada periode {periodLabel}
           </p>
         </div>
-      </div>
-
-      {/* Catatan Non-Diagnostik */}
-      <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-[11.5px] text-slate-500">
-        <Info size={14} className="text-slate-400 flex-shrink-0" />
-        <span>
-          Kategori rentang (Di Bawah Normal &lt; 60 BPM, Normal 60–100 BPM, Tinggi &gt; 100 BPM) merupakan indikator pemantauan sensor dan bukan merupakan diagnosis medis.
-        </span>
       </div>
     </div>
   );

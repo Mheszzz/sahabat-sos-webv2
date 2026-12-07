@@ -62,7 +62,7 @@ export default function ManajemenAdminPage() {
     <div className="p-6 lg:p-8 space-y-6 max-w-[1680px] w-full mx-auto relative">
       <PageHeader
         title="Manajemen Admin"
-        description="Kelola akun operator posko, hak akses modular, dan pantau status administrator."
+        description="Kelola akun Admin, hak akses, dan pantau status administrator."
         actions={
           <button
             onClick={() => setIsAddOpen(true)}
